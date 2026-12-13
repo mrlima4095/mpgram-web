@@ -654,11 +654,26 @@ function parseMessage($rawMessage, $media = false, $short = false): array
         }
     }
     if ($v >= 10 && isset($rawMessage['reactions'])) {
-        $count = 0;
-        foreach (($rawMessage['reactions']['results'] ?? []) as $react) {
-            $count += $react['count'] ?? 0;
+        if ($v >= 13) {
+            $message['reacts'] = [];
+            foreach (($rawMessage['reactions']['results'] ?? []) as $react) {
+                $r = ['count' => ($react['count'] ?? 0)];
+                if ($react['_'] == 'reactionPaid') {
+                    $r['paid'] = true;
+                } else if (isset($react['document_id'])) {
+                    $r['id'] = $react['document_id'];
+                } else {
+                    $r['e'] = $react['emoticon'];
+                }
+                $message['reacts'][] = $r;
+            }
+        } else {
+            $count = 0;
+            foreach (($rawMessage['reactions']['results'] ?? []) as $react) {
+                $count += $react['count'] ?? 0;
+            }
+            $message['reacts']['count'] = $count;
         }
-        $message['reacts']['count'] = $count;
     }
     //$message['raw'] = $rawMessage;
     return $message;
@@ -1409,12 +1424,14 @@ try {
         try {
             if (!isParamEmpty('read') && isset($rawData['messages'][0])) {
                 $maxid = $rawData['messages'][0]['id'];
-                if ($thread != null) {
-                    $MP->messages->readDiscussion(peer: $peer, msg_id: (int) $thread, read_max_id: $maxid);
-                    $MP->messages->readMentions(peer: $peer, top_msg_id: (int) $thread);
-                } else if ((int) $peer < 0 && Magic::ZERO_CHANNEL_ID >= (int) $peer) {
+                if ((int) $peer < 0 && Magic::ZERO_CHANNEL_ID >= (int) $peer) {
+                    if ($thread != null) {
+                        $MP->messages->readDiscussion(peer: $peer, msg_id: (int) $thread, read_max_id: $maxid);
+                        $MP->messages->readMentions(peer: $peer, top_msg_id: (int) $thread);
+                    } else {
+                        $MP->messages->readMentions(peer: $peer);
+                    }
                     $MP->channels->readHistory(channel: $peer, max_id: $maxid);
-                    $MP->messages->readMentions(peer: $peer);
                 } else {
                     $MP->messages->readHistory(peer: $peer, max_id: $maxid);
                     $MP->messages->readMentions(peer: $peer);
@@ -1757,8 +1774,9 @@ try {
                                 $MP->messages->readDiscussion(peer: $peer, msg_id: $thread, read_max_id: $maxmsg);
                                 $MP->messages->readMentions(peer: $peer, top_msg_id: $thread);
                             } else {
-                                $MP->channels->readHistory(channel: $peer, max_id: $maxmsg);
+                                $MP->messages->readMentions(peer: $peer);
                             }
+                            $MP->channels->readHistory(channel: $peer, max_id: $maxmsg);
                         } else {
                             $MP->messages->readHistory(peer: $peer, max_id: $maxmsg);
                         }
@@ -1822,16 +1840,20 @@ try {
         $maxid = (int) getParam('max');
         $thread = getParam('thread', null);
 
-        if ($thread != null) {
-            $MP->messages->readDiscussion(peer: $id, msg_id: (int) $thread, read_max_id: $maxid);
-            $MP->messages->readMentions(peer: $id, top_msg_id: (int) $thread);
-        } else if ((int) $id < 0 && Magic::ZERO_CHANNEL_ID >= (int) $id) {
+        if ((int) $id < 0 && Magic::ZERO_CHANNEL_ID >= (int) $id) {
+            if ($thread != null) {
+                $MP->messages->readDiscussion(peer: $id, msg_id: (int) $thread, read_max_id: $maxid);
+                $MP->messages->readMentions(peer: $id, top_msg_id: (int) $thread);
+            } else {
+                $MP->messages->readMentions(peer: $id);
+            }
             $MP->channels->readHistory(channel: $id, max_id: $maxid);
-            $MP->messages->readMentions(peer: $id);
         } else {
             $MP->messages->readHistory(peer: $id, max_id: $maxid);
             $MP->messages->readMentions(peer: $id);
         }
+
+        json(['res' => 1]);
         break;
     case 'startBot':
         checkAuth();
