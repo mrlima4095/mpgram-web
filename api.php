@@ -1556,13 +1556,15 @@ try {
         $timeout = (int) getParam('timeout', '10');
         if ($timeout > 120) $timeout = 120;
         // Em modo full (in-process) esta requisição segura o lock exclusivo da
-        // sessão enquanto o long poll está aberto. Com o timeout de 30s pedido
-        // pelo cliente, as outras chamadas do app esperavam o lock e falhavam
-        // com "Failed to load session". O limite abaixo só restringe o tempo
-        // OCIOSO do stream (mensagem nova continua chegando na hora); o cliente
-        // simplesmente reconecta. 0 desativa o limite.
+        // sessão enquanto o long poll está aberto; requisições simultâneas da
+        // mesma sessão (enviar mensagem, abrir conversa) esperam esse lock.
+        // O cliente J2ME oferece um ajuste de 5 a 100s ("Tempo limite de
+        // atualização" / "Intervalo de atualização"), então o teto padrão
+        // acompanha 100s para honrar o valor escolhido no aparelho.
+        // Defina MP_MAX_LONGPOLL para outro valor (ex.: 10) ou 0 para desativar
+        // o teto. O limite absoluto de 120s acima continua valendo.
         $maxLongpoll = getenv('MP_MAX_LONGPOLL');
-        $maxLongpoll = ($maxLongpoll === false || $maxLongpoll === '') ? 10 : (int) $maxLongpoll;
+        $maxLongpoll = ($maxLongpoll === false || $maxLongpoll === '') ? 100 : (int) $maxLongpoll;
         if ($maxLongpoll > 0 && $timeout > $maxLongpoll) $timeout = $maxLongpoll;
         $offset = (int) getParam('offset');
         $peer = (int) getParam('peer', '0');

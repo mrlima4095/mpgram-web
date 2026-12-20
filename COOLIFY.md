@@ -115,6 +115,13 @@ seu número de telefone no próprio cliente.
   workers do Apache (o master os recria sob demanda). Para mudar o intervalo, defina
   `MP_WORKER_RESTART_INTERVAL` (em segundos; `0` desativa).
 
+- **Long poll**: o cliente J2ME ajusta o timeout entre 5 e 100s ("Tempo limite de
+  atualização" / "Intervalo de atualização"). Por padrão `MP_MAX_LONGPOLL` é
+  **100**, acompanhando o teto do cliente; defina a variável no Coolify para
+  limitar (ex.: `10`) ou use `0` para desativar o teto. O limite absoluto do
+  método `updates` continua 120s. Atenção: quanto maior o timeout, mais tempo o
+  lock da sessão fica preso e outras chamadas do mesmo usuário podem esperar.
+
 - **Sessões travadas ("carregando pra sempre")**: como `s/` é volume persistente, um
   redeploy/restart pode deixar estado de IPC de workers mortos (`ipcState.php` + sockets
   `ipc`). O entrypoint limpa esse estado no boot e um watchdog roda a cada 30s: remove
