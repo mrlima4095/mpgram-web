@@ -47,7 +47,7 @@ if (MP::getUser()) {
 <a href="https://boosty.to/nnproject/donate">boosty.to/nnproject/donate</a><br>
 </p>
 <?php
-require_once 'vendor/autoload.php';
+require_once 'session_compat.php';
 echo '<br>Running on MadelineProto ' . \danog\MadelineProto\API::RELEASE;
 echo ' PHP ' . phpversion();
 echo Themes::bodyEnd();

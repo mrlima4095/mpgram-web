@@ -6,7 +6,7 @@ include 'mp.php';
 
 if (!isset($_GET['t'])) MP::startSession();
 
-require_once 'vendor/autoload.php';
+require_once 'session_compat.php';
 use chillerlan\QRCode\QRCode;
 use chillerlan\QRCode\QROptions;
 use chillerlan\QRCode\Output\QROutputInterface;

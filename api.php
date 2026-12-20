@@ -176,7 +176,7 @@ function setupMadelineProto($user = null): void
         checkAuth();
         $user = $_SERVER['HTTP_X_MPGRAM_USER'] ?? $PARAMS['user'];
     }
-    require_once 'vendor/autoload.php';
+    require_once 'session_compat.php';
     // Modo "full" (in-process). Por padrão o MadelineProto sobe um processo
     // worker (IPC) por sessão e cada requisição web fala com ele por um socket.
     // Neste ambiente (Apache + mod_php) esse worker acaba morrendo e deixando o

@@ -971,7 +971,7 @@ class MP {
     
     static function getMadelineAPI($user, $settings = false): \danog\MadelineProto\API
     {
-        require_once 'vendor/autoload.php';
+        require_once 'session_compat.php';
         // Força o modo "full" (in-process) — veja o comentário em api.php
         // (setupMadelineProto): sem worker IPC não há lock órfão de sessão.
         $_GET['MadelineSelfRestart'] = 1;

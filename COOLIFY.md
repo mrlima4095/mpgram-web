@@ -110,6 +110,13 @@ seu número de telefone no próprio cliente.
   Cada requisição leva ~1s (deserialização + conexão) e requisições simultâneas da mesma
   sessão são serializadas pelo lock.
 
+- **Sessões antigas (phpseclib4)**: o `composer.json` não usa `composer.lock`, então um
+  rebuild puxa a versão mais nova do MadelineProto. A 8.7 trocou `phpseclib4` por
+  `phpseclib3`, e sessões salvas pela versão anterior falhavam ao desserializar
+  (`__PHP_Incomplete_Class` em `BigInteger`). O arquivo `session_compat.php` cria o
+  alias e é incluído por todos os pontos de entrada que carregam o autoload. Não
+  remova esse arquivo ao atualizar o upstream.
+
 - **Restart periódico do PHP**: o README do projeto recomenda reiniciar o serviço PHP pelo
   menos de hora em hora. O entrypoint já faz isso sozinho: a cada 1 hora ele recicla os
   workers do Apache (o master os recria sob demanda). Para mudar o intervalo, defina
